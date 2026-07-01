@@ -1,0 +1,39 @@
+services:
+
+  proxy:
+    image: ghcr.io/marpie1/rcn-sodoto-proxy:latest
+    environment:
+      - PROXY_URL=${PROXY_URL}
+      - WIKI_SITE=${WIKI_SITE:-localhost}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - SODOTO_PROXY_SECRET=${SODOTO_PROXY_SECRET}
+    volumes:
+      - wiki-data:/root/.wiki
+      - sodoto-data:/root/.sodoto
+    restart: unless-stopped
+
+  wiki:
+    image: ghcr.io/marpie1/rcn-sodoto-wiki:latest
+    volumes:
+      - wiki-data:/root/.wiki
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:latest
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - proxy
+      - wiki
+    restart: unless-stopped
+
+volumes:
+  wiki-data:
+  sodoto-data:
+  caddy-data:
+  caddy-config:

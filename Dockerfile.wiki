@@ -1,0 +1,17 @@
+FROM node:18-alpine
+
+# Install FedWiki globally
+RUN npm install -g wiki
+
+# Copy sodoto-badge plugin to staging (COPY can't use shell substitution)
+COPY wiki-plugin-sodoto-badge /tmp/plugins/wiki-plugin-sodoto-badge
+
+# Install into wiki's node_modules
+RUN WIKI_NM=/usr/local/lib/node_modules/wiki/node_modules && \
+    mkdir -p "$WIKI_NM" && \
+    cp -r /tmp/plugins/wiki-plugin-sodoto-badge "$WIKI_NM/" && \
+    rm -rf /tmp/plugins
+
+EXPOSE 3000
+
+CMD ["wiki", "--port", "3000", "--security_type", "friends"]
